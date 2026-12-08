@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bookbuddy"
+version = "0.1.0"
+description = "Split-screen terminal EPUB reader powered by agy with rolling book memory and Markdown notes"
+requires-python = ">=3.11"
+dependencies = [
+    "textual>=1.0.0",
+    "ebooklib>=0.18",
+    "beautifulsoup4>=4.12",
+    "tomli-w>=1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.24",
+]
+
+[project.scripts]
+bookbuddy = "bookbuddy.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bookbuddy"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
