@@ -212,7 +212,7 @@ def render_right_pane_markdown(
     return "\n\n".join(sections)
 
 
-class BookBuddyApp(App[None]):
+class BookBuddyApp(App[str | None]):
     """Split-screen EPUB reader with live agy explanations and rolling book memory."""
 
     CSS = """
@@ -322,6 +322,7 @@ class BookBuddyApp(App[None]):
         Binding("r", "regenerate", "Regen"),
         Binding("s", "open_summary", "Summary"),
         Binding("o", "open_notes", "Open Notes"),
+        Binding("b", "open_library", "Books"),
         Binding("ctrl+d", "scroll_right_down", "Scroll Down", show=False),
         Binding("ctrl+u", "scroll_right_up", "Scroll Up", show=False),
         Binding("q", "quit", "Quit"),
@@ -716,6 +717,15 @@ class BookBuddyApp(App[None]):
             self._set_status(f"✓ Opened {target} in VS Code")
         except FileNotFoundError:
             self._set_status(f"Notes saved at: {target}")
+
+    def action_open_library(self) -> None:
+        if self._is_qa_input_focused():
+            return
+        self._cancel_debounce()
+        self._cancel_active_gen()
+        self._cancel_prefetch()
+        self.store.save_state(self.chapter_index, self.paragraph_index)
+        self.exit("library")
 
     # --- Follow-up Q&A ---
 
